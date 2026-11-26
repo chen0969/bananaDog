@@ -18,28 +18,6 @@
 	.st12{fill:#F8AF0F;}
 	.st13{fill:#FCE51C;}
 	.st14{fill:#FDDF2E;}
-	@keyframes cloudMove {
-		0% { transform: scaleX(1); }
-		24% { transform: scaleX(1); }
-		25% { transform: scaleX(0.9); }
-		75% { transform: scaleX(0.9); }
-		76% { transform: scaleX(1); }
-		100% { transform: scaleX(1); }
-	}
-
-	@keyframes dogjump {
-		0% { transform: scaleY(1); }
-		24% { transform: scaleY(1); }
-		25% { transform: scaleY(0.9); }
-		75% { transform: scaleY(0.9); }
-		76% { transform: scaleY(1); }
-		100% { transform: scaleY(1); }
-	}
-
-	#dog {
-		transform-origin: bottom center;
-		animation: dogjump 2s backwards infinite;
-	}
 </style>
 <g id="dog">
 	<path class="st12" d="M756.8,552.9l0.1,18.2l-18.3,0.1l0.1,40l-0.9,0.2l-18.2-0.1l-0.5,19.4c0,0.1,0,0.3-0.1,0.5l-18.9,0.2l-0.8,20
