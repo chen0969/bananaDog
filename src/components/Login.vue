@@ -8,10 +8,7 @@ import {
   DialogTitle,
   DialogDescription,
   DialogClose,
-  Label,
-  CollapsibleRoot,
-  CollapsibleTrigger,
-  CollapsibleContent,
+  Label
 } from 'reka-ui';
 import {
   onAuthStateChanged,
@@ -26,6 +23,8 @@ import {
 } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
 import { auth, db } from '../firebase';
+// import NavBar from '../components/NavBar.vue';
+import { Banana} from 'lucide-vue-next'
 
 // ---------------------------------------------------------------------------
 // Settings
@@ -107,22 +106,11 @@ interface TokenInfo {
   issuedAt: string;
   expiresAt: string;
   token: string;
-}
+};
 
-const debugOpen = ref<boolean>(true);
 const tokenInfo = ref<TokenInfo | null>(null);
 const tokenError = ref<string | null>(null);
-const copied = ref<boolean>(false);
 
-const tokenPreview = computed<string>(() => {
-  const t = tokenInfo.value?.token ?? '';
-  return t.length > 40 ? `${t.slice(0, 24)} ... ${t.slice(-12)}` : t;
-});
-
-function formatTime(value: string): string {
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? value : d.toLocaleString();
-}
 
 // Read the ID token and its details (this is what Firestore rules see)
 async function loadTokenInfo(u: User, forceRefresh = false): Promise<void> {
@@ -316,7 +304,7 @@ async function register(): Promise<void> {
         bdlevel: 1,
         bdalive: true,
         bdhealthy: true,
-        bdpic: `https://api.dicebear.com/10.x/voxel-art/svg?seed=${encodeURIComponent(parentName)}`,
+        bdpic: `https://api.dicebear.com/10.x/voxel-art/svg?animationProbability=100&backgroundColor=&seed=${encodeURIComponent(parentName)}`,
         bdpick: '',
         bdage: 1,
         visittime: 1,
@@ -382,30 +370,12 @@ async function resendVerification(): Promise<void> {
     notice.value = { type: 'error', text: friendlyError(err) };
   }
 }
-
-// --- Debug panel buttons ---
-async function refreshToken(): Promise<void> {
-  if (user.value) await loadTokenInfo(user.value, true);
-}
-
-async function copyToken(): Promise<void> {
-  if (!tokenInfo.value) return;
-  try {
-    await navigator.clipboard.writeText(tokenInfo.value.token);
-    copied.value = true;
-    setTimeout(() => {
-      copied.value = false;
-    }, 1500);
-  } catch (err: unknown) {
-    console.error('[Login] could not copy the token:', err);
-  }
-}
 </script>
 
 <template>
   <div class="flex flex-col gap-3">
     <!-- Top row: changes depending on whether someone is signed in -->
-    <div class="flex flex-wrap items-center gap-3">
+    <div class="flex flex-col flex-wrap items-center gap-3">
       <!-- Waiting for Firebase to restore the session -->
       <span v-if="!authReady" class="text-sm text-gray-400">Checking sign-in...</span>
 
@@ -421,34 +391,33 @@ async function copyToken(): Promise<void> {
           <span class="rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-semibold text-orange-700">
             Email not verified
           </span>
-          <button
-            class="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm hover:bg-gray-50"
-            @click="resendVerification"
-          >
+          <button class="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm hover:bg-gray-50"
+            @click="resendVerification">
             Resend email
           </button>
         </template>
 
-        <button
-          class="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm hover:bg-gray-50"
-          @click="logout"
-        >
+        <button class="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm hover:bg-gray-50" @click="logout">
           Sign out
         </button>
+
+        <RouterLink to="/" class="reg-text-box-dark p-3 flex h-full flex-1 flex-col items-center justify-center gap-1"
+          active-class="text-blue-600">
+          <Banana :size="22" />
+          <h2 class="text-md special">See your dog now!</h2>
+        </RouterLink>
       </template>
 
       <!-- Signed out: two buttons that open the same popup in different modes -->
       <template v-else>
         <button
           class="rounded-md border border-yellow-600 bg-yellow-300 px-4 py-1.5 text-sm font-bold text-gray-900 transition hover:bg-yellow-400"
-          @click="openDialog('login')"
-        >
+          @click="openDialog('login')">
           Sign in
         </button>
         <button
           class="rounded-md border border-gray-300 bg-white px-4 py-1.5 text-sm font-semibold text-gray-900 transition hover:bg-gray-50"
-          @click="openDialog('register')"
-        >
+          @click="openDialog('register')">
           Register
         </button>
 
@@ -457,18 +426,14 @@ async function copyToken(): Promise<void> {
           <DialogPortal>
             <DialogOverlay class="fixed inset-0 z-40 bg-black/50" />
             <DialogContent
-              class="fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-[90vw] max-w-sm -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl bg-white p-6 shadow-xl focus:outline-none"
-            >
+              class="fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-[90vw] max-w-sm -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl bg-white p-6 shadow-xl focus:outline-none">
               <div class="mb-4 flex items-start justify-between">
                 <DialogTitle class="text-lg font-semibold text-gray-900">
                   {{ text.title }}
                 </DialogTitle>
                 <!-- Invisible text for screen readers (also stops a console warning) -->
                 <DialogDescription class="sr-only">{{ text.description }}</DialogDescription>
-                <DialogClose
-                  aria-label="Close"
-                  class="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
-                >
+                <DialogClose aria-label="Close" class="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700">
                   <span aria-hidden="true">X</span>
                 </DialogClose>
               </div>
@@ -479,16 +444,8 @@ async function copyToken(): Promise<void> {
                   <Label for="auth-email" class="mb-1 block text-sm font-medium text-gray-700">
                     Email
                   </Label>
-                  <input
-                    id="auth-email"
-                    ref="emailInput"
-                    v-model="form.email"
-                    type="email"
-                    required
-                    autocomplete="email"
-                    placeholder="you@example.com"
-                    :class="inputClass"
-                  />
+                  <input id="auth-email" ref="emailInput" v-model="form.email" type="email" required
+                    autocomplete="email" placeholder="you@example.com" :class="inputClass" />
                 </div>
 
                 <!-- Register only: parent name + dog name -->
@@ -497,30 +454,16 @@ async function copyToken(): Promise<void> {
                     <Label for="auth-parent" class="mb-1 block text-sm font-medium text-gray-700">
                       Your name (parent)
                     </Label>
-                    <input
-                      id="auth-parent"
-                      v-model="form.parentName"
-                      type="text"
-                      required
-                      maxlength="50"
-                      placeholder="e.g. Chubaka"
-                      :class="inputClass"
-                    />
+                    <input id="auth-parent" v-model="form.parentName" type="text" required maxlength="50"
+                      placeholder="e.g. Chubaka" :class="inputClass" />
                   </div>
 
                   <div>
                     <Label for="auth-dog" class="mb-1 block text-sm font-medium text-gray-700">
                       Dog name
                     </Label>
-                    <input
-                      id="auth-dog"
-                      v-model="form.dogName"
-                      type="text"
-                      required
-                      maxlength="50"
-                      placeholder="e.g. Han solo"
-                      :class="inputClass"
-                    />
+                    <input id="auth-dog" v-model="form.dogName" type="text" required maxlength="50"
+                      placeholder="e.g. Han solo" :class="inputClass" />
                   </div>
                 </template>
 
@@ -530,20 +473,13 @@ async function copyToken(): Promise<void> {
                     Password
                   </Label>
                   <div class="relative">
-                    <input
-                      id="auth-password"
-                      v-model="form.password"
-                      :type="showPassword ? 'text' : 'password'"
-                      required
-                      :minlength="mode === 'register' ? 6 : undefined"
+                    <input id="auth-password" v-model="form.password" :type="showPassword ? 'text' : 'password'"
+                      required :minlength="mode === 'register' ? 6 : undefined"
                       :autocomplete="mode === 'register' ? 'new-password' : 'current-password'"
-                      :class="[inputClass, 'pr-16']"
-                    />
-                    <button
-                      type="button"
+                      :class="[inputClass, 'pr-16']" />
+                    <button type="button"
                       class="absolute inset-y-0 right-0 px-3 text-xs text-gray-500 hover:text-gray-800"
-                      @click="showPassword = !showPassword"
-                    >
+                      @click="showPassword = !showPassword">
                       {{ showPassword ? 'Hide' : 'Show' }}
                     </button>
                   </div>
@@ -557,23 +493,14 @@ async function copyToken(): Promise<void> {
                   <Label for="auth-confirm" class="mb-1 block text-sm font-medium text-gray-700">
                     Confirm password
                   </Label>
-                  <input
-                    id="auth-confirm"
-                    v-model="form.confirmPassword"
-                    :type="showPassword ? 'text' : 'password'"
-                    required
-                    autocomplete="new-password"
-                    :class="inputClass"
-                  />
+                  <input id="auth-confirm" v-model="form.confirmPassword" :type="showPassword ? 'text' : 'password'"
+                    required autocomplete="new-password" :class="inputClass" />
                 </div>
 
                 <!-- Login only: link to the reset-password form -->
                 <div v-if="mode === 'login'" class="text-right">
-                  <button
-                    type="button"
-                    class="text-xs text-gray-500 underline hover:text-gray-800"
-                    @click="switchMode('reset')"
-                  >
+                  <button type="button" class="text-xs text-gray-500 underline hover:text-gray-800"
+                    @click="switchMode('reset')">
                     Forgot password?
                   </button>
                 </div>
@@ -589,23 +516,15 @@ async function copyToken(): Promise<void> {
                 <!-- Buttons -->
                 <div class="flex justify-end gap-2 pt-2">
                   <DialogClose as-child>
-                    <button
-                      type="button"
-                      :disabled="isSubmitting"
-                      class="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm hover:bg-gray-50 disabled:opacity-60"
-                    >
+                    <button type="button" :disabled="isSubmitting"
+                      class="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm hover:bg-gray-50 disabled:opacity-60">
                       Cancel
                     </button>
                   </DialogClose>
-                  <button
-                    type="submit"
-                    :disabled="isSubmitting || !form.email"
-                    class="inline-flex items-center gap-2 rounded-md border border-yellow-600 bg-yellow-300 px-4 py-2 text-sm font-bold text-gray-900 transition hover:bg-yellow-400 disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    <span
-                      v-if="isSubmitting"
-                      class="h-4 w-4 animate-spin rounded-full border-2 border-gray-900 border-t-transparent"
-                    />
+                  <button type="submit" :disabled="isSubmitting || !form.email"
+                    class="inline-flex items-center gap-2 rounded-md border border-yellow-600 bg-yellow-300 px-4 py-2 text-sm font-bold text-gray-900 transition hover:bg-yellow-400 disabled:cursor-not-allowed disabled:opacity-60">
+                    <span v-if="isSubmitting"
+                      class="h-4 w-4 animate-spin rounded-full border-2 border-gray-900 border-t-transparent" />
                     {{ isSubmitting ? text.loading : text.button }}
                   </button>
                 </div>
@@ -638,105 +557,10 @@ async function copyToken(): Promise<void> {
     </div>
 
     <!-- Banner for messages that appear after the popup closes -->
-    <div
-      v-if="notice"
-      class="flex w-full max-w-xl items-start justify-between gap-3 rounded-md px-3 py-2 text-sm"
-      :class="notice.type === 'success' ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-700'"
-    >
+    <div v-if="notice" class="flex w-full max-w-xl items-start justify-between gap-3 rounded-md px-3 py-2 text-sm"
+      :class="notice.type === 'success' ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-700'">
       <span>{{ notice.text }}</span>
       <button class="text-gray-400 hover:text-gray-700" aria-label="Dismiss" @click="notice = null">X</button>
     </div>
-
-    <!-- Debug panel: shows the details of the login token -->
-    <CollapsibleRoot
-      v-if="SHOW_DEBUG && user"
-      v-model:open="debugOpen"
-      class="w-full max-w-xl rounded-lg border border-gray-200 bg-white text-sm"
-    >
-      <CollapsibleTrigger
-        class="flex w-full items-center justify-between px-4 py-2 font-medium text-gray-800 hover:bg-gray-50"
-      >
-        <span>Token details (debug)</span>
-        <span aria-hidden="true">{{ debugOpen ? '−' : '+' }}</span>
-      </CollapsibleTrigger>
-
-      <CollapsibleContent class="border-t border-gray-200 px-4 py-3">
-        <p v-if="tokenError" class="rounded-md bg-red-50 px-3 py-2 text-red-700">
-          Could not read the token: {{ tokenError }}
-        </p>
-        <p v-else-if="!tokenInfo" class="text-gray-500">Loading token...</p>
-
-        <template v-else>
-          <p class="mb-3 rounded-md bg-green-50 px-3 py-2 font-medium text-green-700">
-            Login works. Firebase issued a valid ID token.
-          </p>
-
-          <dl class="divide-y divide-gray-100">
-            <div class="flex justify-between gap-4 py-1.5">
-              <dt class="text-gray-500">Email</dt>
-              <dd class="break-all text-right font-medium">{{ tokenInfo.email }}</dd>
-            </div>
-            <div class="flex justify-between gap-4 py-1.5">
-              <dt class="text-gray-500">UID</dt>
-              <dd class="break-all text-right font-mono text-xs">{{ tokenInfo.uid }}</dd>
-            </div>
-            <div class="flex justify-between gap-4 py-1.5">
-              <dt class="text-gray-500">Sign-in provider</dt>
-              <dd class="font-medium">{{ tokenInfo.provider }}</dd>
-            </div>
-            <div class="flex justify-between gap-4 py-1.5">
-              <dt class="text-gray-500">email_verified (in token)</dt>
-              <dd
-                class="font-semibold"
-                :class="tokenInfo.emailVerified ? 'text-green-700' : 'text-orange-700'"
-              >
-                {{ tokenInfo.emailVerified }}
-              </dd>
-            </div>
-            <div class="flex justify-between gap-4 py-1.5">
-              <dt class="text-gray-500">Issued at</dt>
-              <dd class="font-medium">{{ formatTime(tokenInfo.issuedAt) }}</dd>
-            </div>
-            <div class="flex justify-between gap-4 py-1.5">
-              <dt class="text-gray-500">Expires at</dt>
-              <dd class="font-medium">{{ formatTime(tokenInfo.expiresAt) }}</dd>
-            </div>
-            <div class="py-1.5">
-              <dt class="mb-1 text-gray-500">ID token (preview)</dt>
-              <dd class="break-all rounded bg-gray-50 px-2 py-1 font-mono text-xs">
-                {{ tokenPreview }}
-              </dd>
-            </div>
-          </dl>
-
-          <p
-            v-if="!tokenInfo.emailVerified"
-            class="mt-3 rounded-md bg-orange-50 px-3 py-2 text-orange-800"
-          >
-            This email is not verified. If your Firestore rules require
-            <code class="font-mono">email_verified == true</code>, every write will be rejected.
-          </p>
-
-          <div class="mt-3 flex gap-2">
-            <button
-              class="rounded-md border border-gray-300 bg-white px-3 py-1.5 hover:bg-gray-50"
-              @click="copyToken"
-            >
-              {{ copied ? 'Copied!' : 'Copy token' }}
-            </button>
-            <button
-              class="rounded-md border border-gray-300 bg-white px-3 py-1.5 hover:bg-gray-50"
-              @click="refreshToken"
-            >
-              Refresh token
-            </button>
-          </div>
-
-          <p class="mt-3 text-xs text-gray-400">
-            The token is a temporary password for your account. Don't share it or post it publicly.
-          </p>
-        </template>
-      </CollapsibleContent>
-    </CollapsibleRoot>
   </div>
 </template>

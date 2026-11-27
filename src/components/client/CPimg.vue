@@ -2,6 +2,7 @@
 import { ref, onMounted, onUnmounted } from "vue";
 import { getAuth, onAuthStateChanged, type Unsubscribe } from 'firebase/auth';
 import { useDogs } from "../../composables/useDogs";
+import Bd from "../../assets/bd-dog.svg";
 
 const { dog, loading, error, fetchDogByEmail } = useDogs();
 const searched = ref(false);
@@ -40,8 +41,9 @@ onUnmounted(() => {
     <h3 v-if="!userEmail" class="text-gray-500">Login to see your profile</h3>
     <p v-if="error" class="text-red-600">{{ error }}</p>
     <p v-else-if="loading" class="text-gray-500">Loading...</p>
-    <div v-else-if="dog">
-      <img :src="dog.bdpic" :alt="dog.bdname" class="w-full" :class="{ grayscale: !dog.bdalive }" />
+    <div v-else-if="dog" class="flex flex-col items-center">
+      <img :src="dog.bdpic" :alt="dog.bdparent" class="w-full" :class="{ grayscale: !dog.bdalive }" />
+      <img :src="Bd" :alt="dog.bdname" class="w-50 absolute right-0 bottom-15" />
     </div>
     <p v-else-if="searched" class="text-gray-500">Can't find your profile</p>
   </section>

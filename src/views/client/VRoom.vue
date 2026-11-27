@@ -14,7 +14,7 @@ import Subfooter from '../../components/client/CPSubfooter.vue';
     <!-- photo and basic info section -->
     <section class="aspect-square">
       <div class="static flex flex-col items-center justify-center w-full">
-        <Parent class="fixed bottom-20" />
+        <Parent />
       </div>
     </section>
 

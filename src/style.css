@@ -41,7 +41,7 @@ body {
 }
 
 /* Typography Rules */
-h1 { font-family: var(--font-h1); font-weight: 700; color: var(--color-bd-body); text-shadow: 2px 2px var(--color-box-mark); }
+h1, .special { font-family: var(--font-h1); font-weight: 700; color: var(--color-bd-body); text-shadow: 2px 2px var(--color-box-mark); }
 h2, h3, h4, h5, h6 { font-family: var(--font-h2-h6); font-weight: 400; }
 p, .popup, .details { font-family: var(--font-body); font-weight: 100; }
 
@@ -63,10 +63,17 @@ html { font-size: 16px; }
     border-radius: 0.5rem;
 }
 
+.reg-text-box-dark{
+    color: var(--color-bd-body);
+    background-color: var(--color-earth-body);
+    border: 0.15rem solid var(--color-bd-body);
+    border-radius: 0.5rem;
+}
+
 .reg-text-drawer{
     color: var(--color-box-mark);
     background-color: var(--color-earth-body);
-    border-radius: 5rem 5rem 0rem 0rem;
+    border-radius: 4rem 4rem 0rem 0rem;
 }
 
 .game-container {

@@ -51,7 +51,7 @@ onUnmounted(() => {
         dog.bdparent }}</h2>
     </div>
     <div>
-      <h2 class="text-end reg-text-box p-1 flex flex-row items-center"> <Coffee :size="15" />{{ dog.visittime }}</h2>
+      <h2 class="text-end reg-text-box p-1 flex flex-row items-center"><Coffee :size="15" />{{ dog.visittime }}</h2>
     </div>
   </div>
   <p v-else-if="searched" class="text-gray-500">Can't find your profile</p>

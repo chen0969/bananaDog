@@ -2,7 +2,6 @@
 import { ref, onMounted, onUnmounted } from "vue";
 import { getAuth, onAuthStateChanged, type Unsubscribe } from 'firebase/auth';
 import { useDogs } from "../../composables/useDogs";
-import Doggy from '../../assets/bd-dog.svg';
 import NavBar from '../../components/NavBar.vue';
 import {
   DrawerClose,
@@ -52,16 +51,13 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <h3 v-if="!userEmail" class="text-gray-500">Login to see floor info!</h3>
+  <h3 v-if="!userEmail" class="reg-text-drawer p-5 w-75"><NavBar/></h3>
   <p v-if="error" class="text-red-600">{{ error }}</p>
   <p v-else-if="loading" class="text-gray-500">Loading...</p>
   <!-- if data okay -->
-  <div v-else-if="dog" class="flex flex-col items-center justify-between w-screen gap-3 overflow-hidden">
-    <div class="z-2 w-50 relative -right-20 top-15">
-      <img :src="Doggy" alt="dog" class="w-full">
-    </div>
+  <div v-else-if="dog">
     <DrawerRoot>
-      <DrawerTrigger class="w-50 pt-2 reg-text-drawer z-2">
+      <DrawerTrigger class="w-50 pt-2 reg-text-drawer">
         <h1>Open Drawer</h1>
       </DrawerTrigger>
       <DrawerPortal>
@@ -71,25 +67,19 @@ onUnmounted(() => {
            its edge slides the bleed into view instead of exposing the overlay,
            so the drawer stretches rather than detaching while it rubber-bands. -->
         <DrawerContent
-          class="DrawerContent fixed inset-x-0 bottom-0 z-[100] mx-auto flex max-w-[500px] flex-col rounded-t-[16px] bg-white outline-none [--bleed:48px] mb-[calc(-1*var(--bleed))] pb-[calc(env(safe-area-inset-bottom,0px)+var(--bleed))]">
+          class="DrawerContent reg-text-drawer fixed inset-x-0 bottom-0 z-100 mx-auto flex flex-col rounded-t-2 outline-none [--bleed:48px] -mb-(--bleed) pb-[calc(env(safe-area-inset-bottom,0px)+var(--bleed))]">
           <DrawerHandle class="mx-auto mt-3 h-1.5 w-12 shrink-0 rounded-full bg-mauve6" />
           <div class="p-6">
-            <DrawerTitle class="text-mauve12 m-0 text-[17px] font-semibold">
-              Edit profile
+            <DrawerTitle class="text-m m-0 text-[17px] font-semibold text-white">
+              <h1>Edit profile</h1>
             </DrawerTitle>
-            <DrawerDescription class="text-mauve11 mt-[10px] mb-5 text-sm leading-normal">
-              Make changes to your profile here. Swipe down or click close when you're done.
+            <DrawerDescription class="text-white mt-1 mb-5 text-sm leading-normal">
+              <Closet/>
             </DrawerDescription>
-            <fieldset class="mb-[15px] flex items-center gap-5">
-              <label class="text-grass11 w-[90px] text-right text-sm" for="name"> Name </label>
-              <input id="name"
-                class="text-grass11 bg-stone-50 shadow-green7 focus:shadow-green8 inline-flex h-[35px] w-full flex-1 items-center justify-center rounded-lg px-[10px] text-sm leading-none shadow-[0_0_0_1px] outline-none focus:shadow-[0_0_0_2px]"
-                value="Pedro Duarte">
-            </fieldset>
-            <div class="mt-[25px] flex justify-end">
+            <div class="mt-1 flex justify-end">
               <DrawerClose as-child>
                 <button
-                  class="bg-green4 text-green11 text-sm hover:bg-green5 focus:shadow-green7 inline-flex h-[35px] items-center justify-center rounded-lg px-[15px] font-semibold leading-none focus:shadow-[0_0_0_2px] focus:outline-none">
+                  class="bg-green4 text-green11 text-sm text-white hover:bg-green5 focus:shadow-green7 inline-flex h-6 items-center justify-center rounded-lg font-semibold leading-none focus:shadow-[0_0_0_2px] focus:outline-none">
                   Save changes
                 </button>
               </DrawerClose>
