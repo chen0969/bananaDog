@@ -1,119 +1,101 @@
-<script lang="ts" setup>
-import { ref, onMounted, onUnmounted } from "vue";
-import { getAuth, onAuthStateChanged, type Unsubscribe } from 'firebase/auth';
-import { useDogs } from "../../composables/useDogs.ts";
-import NavBar from '../../components/NavBar.vue';
-import {
-  ScrollAreaRoot, ScrollAreaScrollbar, ScrollAreaThumb, ScrollAreaViewport,
-} from 'reka-ui'
-import Dog from '../../assets/bd-dog.svg';
+<script setup lang="ts">
+import { reactive, computed } from 'vue';
+import { ScrollAreaRoot, ScrollAreaViewport, ScrollAreaScrollbar, ScrollAreaThumb } from 'reka-ui';
+import baseDog from '../../assets/bd-dog.svg'; // change to your dog picture path
+import { CATEGORIES } from '../../data/CDBdeco'; // change if you put the file elsewhere
 
-// #region decos
-import MRhat from '../../assets/dogDeco/closet/MRhat.svg';
-import MBrGlas from '../../assets/dogDeco/closet/MBrGlas.svg';
-import BtnRhat from '../../assets/dogDeco/closet/BRhat.svg';
-import BtnYhat from '../../assets/dogDeco/closet/BYhat.svg';
-import BtnBrGlas from '../../assets/dogDeco/closet/BBrGlas.svg';
-// #endregion
+// What the dog is wearing right now: one number per category.
+// 0 = nothing, otherwise the id of the item, for example { hat: 1, glasses: 0 }
+// (This is the same shape you could later save to Firestore.)
+const equipped = reactive<Record<string, number>>(
+  Object.fromEntries(CATEGORIES.map((cat) => [cat.key, 0])),
+);
 
-import { ChefHat, Glasses } from 'lucide-vue-next';
-const { dog, loading, error, fetchDogByEmail } = useDogs();
-const searched = ref(false);
+// Click an item: put it on. Click the same item again: take it off.
+function toggleItem(categoryKey: string, itemId: number): void {
+  equipped[categoryKey] = equipped[categoryKey] === itemId ? 0 : itemId;
+}
 
-const userEmail = ref<string | null>(null);
-let unsubscribe: Unsubscribe;
+function takeEverythingOff(): void {
+  for (const cat of CATEGORIES) equipped[cat.key] = 0;
+}
 
-// #region click
-const emit = defineEmits<{ touch: [] }>();
-
-// #endregion
-
-// #region api
-onMounted(() => {
-  const auth = getAuth();
-
-  // 1. 監聽登入狀態
-  unsubscribe = onAuthStateChanged(auth, async (user) => {
-    if (user && user.email) {
-      userEmail.value = user.email;
-
-      // 2. 取得 email 後「自動」觸發查詢
-      await fetchDogByEmail(user.email);
-      searched.value = true;
-    } else {
-      userEmail.value = null;
-      dog.value = null; // 確保登出時清空資料
-    }
-  });
-});
-
-onUnmounted(() => {
-  if (unsubscribe) {
-    unsubscribe();
-  }
-});
-
-// #endregion
+// The pictures to draw on top of the dog.
+// Vue recalculates this automatically whenever `equipped` changes.
+const wornLayers = computed(() =>
+  CATEGORIES.flatMap((cat) => {
+    const item = cat.items.find((i) => i.id === equipped[cat.key]);
+    return item ? [{ key: cat.key, src: item.worn, alt: item.name, layer: cat.layer }] : [];
+  }),
+);
 </script>
 
 <template>
-  <h3 v-if="!userEmail" class="reg-text-drawer p-5 w-75">
-    <NavBar />
-  </h3>
-  <p v-if="error" class="text-red-600">{{ error }}</p>
-  <p v-else-if="loading" class="text-gray-500">Loading...</p>
-  <!-- if data okay -->
-  <div v-else-if="dog" class="flex flex-col items-center justify-between gap-3">
-    <div class="flex flex-col">
-      <img :src="Dog" alt="the av" class="w-50">
-      <img :src="MRhat" alt="red hat" class="absolute w-50">
-      <img :src="MBrGlas" alt="brown glasses" class="absolute w-50">
+  <div class="flex flex-col items-center justify-between gap-3">
+    <!-- Preview: the dog with the worn items stacked on top.
+         "relative" lets the items sit exactly on the dog; "isolate" keeps their
+         z-index values from fighting with other things on the page. -->
+    <div class="relative isolate w-50">
+      <img :src="baseDog" alt="your dog" class="block w-full" />
+
+      <!-- One image per worn item. inset-0 + full size = same position as the dog. -->
+      <img
+        v-for="layer in wornLayers"
+        :key="layer.key"
+        :src="layer.src"
+        :alt="layer.alt"
+        class="pointer-events-none absolute inset-0 h-full w-full"
+        :style="{ zIndex: layer.layer }"
+      />
     </div>
-    <div class="w-full h-fit overflow-x-hidden overflow-y-scroll flex flex-col">
-      <!-- hat -->
-      <div class="flex flex-col static">
-        <span class="flex flex-row reg-text-box w-fit p-1 justify-around items-center relative top-2 z-2">
-          <ChefHat />
-          <h2>hat</h2>
+
+    <button
+      type="button"
+      class="rounded-md border border-gray-300 bg-white px-3 py-1 text-sm hover:bg-gray-50"
+      @click="takeEverythingOff"
+    >
+      Take everything off
+    </button>
+
+    <!-- The pickers: one row for every category in decorations.ts -->
+    <div class="flex h-fit w-full flex-col overflow-x-hidden overflow-y-scroll">
+      <div v-for="cat in CATEGORIES" :key="cat.key" class="static flex flex-col">
+        <span class="reg-text-box relative top-2 z-2 flex w-fit flex-row items-center justify-around p-1">
+          <component :is="cat.icon" />
+          <h2>{{ cat.label }}</h2>
         </span>
+
         <ScrollAreaRoot>
-          <ScrollAreaViewport class="w-full reg-text-box">
+          <ScrollAreaViewport class="reg-text-box w-full">
             <div class="flex w-max gap-3 p-4">
-              <button class="h-10 w-10 rounded-md border bg-white p-1">
-                <img :src="BtnRhat" alt="the hat">
-              </button>
-              <button class="h-10 w-10 rounded-md border bg-white p-1">
-                <img :src="BtnYhat" alt="the hat">
+              <!-- One button for every item in this category -->
+              <button
+                v-for="item in cat.items"
+                :key="item.id"
+                type="button"
+                class="h-10 w-10 rounded-md border bg-white p-1"
+                :class="
+                  equipped[cat.key] === item.id
+                    ? 'border-yellow-500 ring-2 ring-yellow-300'
+                    : 'border-gray-300'
+                "
+                :aria-pressed="equipped[cat.key] === item.id"
+                :title="item.name"
+                @click="toggleItem(cat.key, item.id)"
+              >
+                <img :src="item.thumb" :alt="item.name" />
               </button>
             </div>
           </ScrollAreaViewport>
-          <ScrollAreaScrollbar orientation="horizontal" class="flex h-2.5 touch-none select-none bg-black/5 p-0.5">
+
+          <ScrollAreaScrollbar
+            orientation="horizontal"
+            class="flex h-2.5 touch-none select-none bg-black/5 p-0.5"
+          >
             <ScrollAreaThumb class="relative flex-1 rounded-full" />
           </ScrollAreaScrollbar>
         </ScrollAreaRoot>
       </div>
-      <!-- glasses -->
-      <div class="flex flex-col static">
-        <span class="flex flex-row reg-text-box w-fit p-1 justify-around items-center relative top-2 z-2">
-          <Glasses />
-          <h2>Glasses</h2>
-        </span>
-        <ScrollAreaRoot>
-          <ScrollAreaViewport class="w-full reg-text-box">
-            <div class="flex w-max gap-3 p-4">
-              <button class="h-10 w-10 rounded-md border bg-white p-1">
-                <img :src="BtnBrGlas" alt="the hat">
-              </button>
-            </div>
-          </ScrollAreaViewport>
-          <ScrollAreaScrollbar orientation="horizontal" class="flex h-2.5 touch-none select-none bg-black/5 p-0.5">
-            <ScrollAreaThumb class="relative flex-1 rounded-full" />
-          </ScrollAreaScrollbar>
-        </ScrollAreaRoot>
-      </div>
-
     </div>
-
   </div>
-  <p v-else-if="searched" class="text-gray-500">Can't find your banana dog 😭</p>
 </template>
