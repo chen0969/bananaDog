@@ -31,6 +31,7 @@ export interface Dog {
   bdparent: string;
   bdage: number;
   visittime: number;
+  bddeco?: Record<string, number>; // optional: old dogs don't have it yet
 }
 
 const COLLECTION = "bana_dogs";

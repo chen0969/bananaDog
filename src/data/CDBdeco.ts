@@ -14,13 +14,17 @@ import { ChefHat, Glasses } from 'lucide-vue-next';
 // Change the paths below to where your files really are.
 // ---------------------------------------------------------------------------
 
-// Hats
-import MRhat from '../assets/dogDeco/closet/MRhat.svg';
-import BtnRhat from '../assets/dogDeco/closet/BRhat.svg'
 
-// Glasses
+// #region decolink
+import MRhat from '../assets/dogDeco/closet/MRhat.svg';
+import MYhat from '../assets/dogDeco/closet/MYhat.svg';
+import BtnRhat from '../assets/dogDeco/closet/BRhat.svg';
+import BtnYhat from '../assets/dogDeco/closet/BYhat.svg';
+
 import MBrGlas from '../assets/dogDeco/closet/MBrGlas.svg';
 import BtnBrGlas from '../assets/dogDeco/closet/BBrGlas.svg';
+
+// #endregion
 
 // What one item looks like
 export interface DecoItem {
@@ -39,6 +43,9 @@ export interface DecoCategory {
   items: DecoItem[];
 }
 
+
+// #region deco list
+
 // IMPORTANT: once a dog has saved an item id, never change or reuse that id.
 // Only ADD new ids at the end, or old saved dogs will wear the wrong thing.
 export const CATEGORIES: DecoCategory[] = [
@@ -49,7 +56,7 @@ export const CATEGORIES: DecoCategory[] = [
     layer: 40, // e.g. shoes 10, clothes 20, glasses 30, hat 40
     items: [
       { id: 1, name: 'Red hat', thumb: BtnRhat, worn: MRhat },
-      // { id: 2, name: 'Yellow hat', thumb: BtnYhat, worn: MYhat },
+      { id: 2, name: 'Yellow hat', thumb: BtnYhat, worn: MYhat },
     ],
   },
   {
@@ -68,4 +75,11 @@ export const CATEGORIES: DecoCategory[] = [
   //   layer: 10,
   //   items: [{ id: 1, name: 'Red shoes', thumb: BtnRshoes, worn: MRshoes }],
   // },
+
+  // #endregion
 ];
+
+// Returns "nothing worn" for every category, e.g. { hat: 0, glasses: 0 }
+export function emptyDeco(): Record<string, number> {
+  return Object.fromEntries(CATEGORIES.map((c) => [c.key, 0]));
+}

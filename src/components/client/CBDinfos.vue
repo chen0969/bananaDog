@@ -10,11 +10,6 @@ const searched = ref(false);
 const userEmail = ref<string | null>(null);
 let unsubscribe: Unsubscribe;
 
-// #region click
-const emit = defineEmits<{ touch: [] }>();
-
-// #endregion
-
 onMounted(() => {
   const auth = getAuth();
 

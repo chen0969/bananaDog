@@ -4,18 +4,21 @@ import Cimg from '../../components/client/CBDimg.vue';
 import Cemo from '../../components/client/CBDemo.vue';
 import Cinfos from '../../components/client/CBDinfos.vue';
 import Subfooter from '../../components/client/CBDSubfooter.vue';
+
+// #region emo showing
 const emo = ref<InstanceType<typeof Cemo> | null>(null);
 
 const showEmo = () => {
   emo.value?.showLike();
 };
+// #endregion
 
 </script>
 
 <template>
   <div class="flex flex-col items-center justify-between">
     <!-- name and level -->
-    <section >
+    <section>
       <Cinfos />
     </section>
 
