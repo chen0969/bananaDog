@@ -1,10 +1,6 @@
 <script lang="ts" setup>
-import { ref, onMounted, onUnmounted } from "vue";
-import { getAuth, onAuthStateChanged, type Unsubscribe } from 'firebase/auth';
-import { useDogs } from "../../composables/useDogs";
-import NavBar from '../../components/NavBar.vue';
+import { ref, watch } from "vue";
 import {
-  DrawerClose,
   DrawerContent,
   DrawerDescription,
   DrawerHandle,
@@ -13,50 +9,53 @@ import {
   DrawerRoot,
   DrawerTitle,
   DrawerTrigger,
-} from 'reka-ui'
-const { dog, loading, error, fetchDogByEmail } = useDogs();
-const searched = ref(false);
+} from 'reka-ui';
+import { Laugh } from 'lucide-vue-next';
+import { useDogSheet } from "../../composables/DogSheet";
+import NavBar from '../../components/NavBar.vue';
+import Dressup from './CBDDressup.vue';
 
-const userEmail = ref<string | null>(null);
-let unsubscribe: Unsubscribe;
+// Everything about the dog comes from DogSheet (one shared copy for the whole app):
+//   dog        = the saved dog (read only)
+//   draft      = the outfit being edited, not saved yet
+//   isDirty    = true when the draft is different from the saved outfit
+//   save()     = upload the draft to Firestore, returns true when it worked
+//   cancel()   = throw the draft away
+// There is nothing to fetch or update here, DogSheet does all of it.
+const {
+  dog, draft, isDirty, loading, error, signedIn,
+  isSaving, saveError, saveNotice, save, cancel,
+} = useDogSheet();
 
-// #region click
-const emit = defineEmits<{ touch: [] }>();
+// #region save dressup
+// We control the drawer ourselves (v-model:open) so it only closes AFTER a successful save.
+const drawerOpen = ref(false);
 
+// Closing the drawer WITHOUT saving (X, swipe down, tap outside) throws the edits away.
+// After a successful save isDirty is already false, so nothing is cancelled.
+watch(drawerOpen, (open) => {
+  if (!open && isDirty.value) cancel();
+});
+
+async function saveChanges() {
+  // save() returns true when saving worked
+  if (await save()) drawerOpen.value = false;
+}
 // #endregion
-
-onMounted(() => {
-  const auth = getAuth();
-
-  // 1. 監聽登入狀態
-  unsubscribe = onAuthStateChanged(auth, async (user) => {
-    if (user && user.email) {
-      userEmail.value = user.email;
-
-      // 2. 取得 email 後「自動」觸發查詢
-      await fetchDogByEmail(user.email);
-      searched.value = true;
-    } else {
-      userEmail.value = null;
-      dog.value = null; // 確保登出時清空資料
-    }
-  });
-});
-
-onUnmounted(() => {
-  if (unsubscribe) {
-    unsubscribe();
-  }
-});
 </script>
 
 <template>
-  <h3 v-if="!userEmail" class="reg-text-drawer p-5 w-75"><NavBar/></h3>
   <p v-if="error" class="text-red-600">{{ error }}</p>
   <p v-else-if="loading" class="text-gray-500">Loading...</p>
+  <p v-else-if="!signedIn" class="text-gray-500">Please sign in to see your banana dog.</p>
+  <p v-else-if="!dog" class="text-gray-500">Can't find your banana dog 😭</p>
   <!-- if data okay -->
-  <div v-else-if="dog">
-    <DrawerRoot>
+  <div v-else class="flex flex-col items-center justify-between w-screen gap-3">
+    <h2 class="text-center reg-text-box p-2 flex items-center">
+      <Laugh :size="20" />{{ dog.bdpick }}
+    </h2>
+
+    <DrawerRoot v-model:open="drawerOpen">
       <DrawerTrigger class="w-50 pt-2 reg-text-drawer">
         <h1>Open Drawer</h1>
       </DrawerTrigger>
@@ -67,30 +66,44 @@ onUnmounted(() => {
            its edge slides the bleed into view instead of exposing the overlay,
            so the drawer stretches rather than detaching while it rubber-bands. -->
         <DrawerContent
-          class="DrawerContent reg-text-drawer fixed inset-x-0 bottom-0 z-100 mx-auto flex flex-col rounded-t-2 outline-none [--bleed:48px] -mb-(--bleed) pb-[calc(env(safe-area-inset-bottom,0px)+var(--bleed))]">
-          <DrawerHandle class="mx-auto mt-3 h-1.5 w-12 shrink-0 rounded-full bg-mauve6" />
-          <div class="p-6">
-            <DrawerTitle class="text-m m-0 text-[17px] font-semibold text-white">
-              <h1>Edit profile</h1>
+          class="DrawerContent reg-text-drawer fixed inset-x-0 bottom-0 z-100 mx-auto flex flex-col outline-none [--bleed:48px] -mb-(--bleed) pb-[calc(env(safe-area-inset-bottom,0px)+var(--bleed))]">
+          <DrawerHandle class="mx-auto" />
+          <div class="p-2">
+            <DrawerTitle>
+              <h1 class="text-center">Edit profile</h1>
             </DrawerTitle>
-            <DrawerDescription class="text-white mt-1 mb-5 text-sm leading-normal">
-              <Closet/>
-            </DrawerDescription>
-            <div class="mt-1 flex justify-end">
-              <DrawerClose as-child>
-                <button
-                  class="bg-green4 text-green11 text-sm text-white hover:bg-green5 focus:shadow-green7 inline-flex h-6 items-center justify-center rounded-lg font-semibold leading-none focus:shadow-[0_0_0_2px] focus:outline-none">
-                  Save changes
-                </button>
-              </DrawerClose>
+
+            <!-- Short invisible text for screen readers (DrawerDescription is a <p>,
+                 so the changing room lives in a plain <div> below instead) -->
+            <DrawerDescription class="sr-only">Change what your dog is wearing.</DrawerDescription>
+
+            <div class="mt-1 flex flex-col items-center gap-1">
+              <!-- No DrawerClose here: it would close the drawer even if saving failed.
+                   Disabled while saving, or when there is nothing new to save. -->
+              <button
+                class="text-sm text-white rounded border p-1 disabled:opacity-60"
+                :disabled="isSaving || !isDirty"
+                @click="saveChanges"
+              >
+                {{ isSaving ? 'Saving...' : 'Save changes' }}
+              </button>
+              <p v-if="saveError" class="text-sm text-red-400">{{ saveError }}</p>
+            </div>
+
+            <div>
+              <!-- v-model hands the draft to the changing room -->
+              <Dressup v-model="draft" />
             </div>
           </div>
           <NavBar />
         </DrawerContent>
       </DrawerPortal>
     </DrawerRoot>
+
+    <!-- Shown OUTSIDE the drawer, because a successful save closes the drawer.
+         For example: "You are offline. Your changes are kept on this device..." -->
+    <p v-if="saveNotice" class="reg-text-box p-1 text-sm">{{ saveNotice }}</p>
   </div>
-  <p v-else-if="searched" class="text-gray-500">Can't find your banana dog 😭</p>
 </template>
 
 <style lang="css" scoped>

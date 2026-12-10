@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { ScrollAreaRoot, ScrollAreaViewport, ScrollAreaScrollbar, ScrollAreaThumb } from 'reka-ui';
 import baseDog from '../../assets/bd-dog.svg'; // change to your dog picture path
-import { CATEGORIES, emptyDeco } from '../../data/CDBdeco'; // change if you put the file elsewhere
+import { CATEGORIES, emptyDeco } from '../../data/CBDdeco'; // change if you put the file elsewhere
 
 // v-model: the PARENT owns "what the dog is wearing", this component only edits it.
 // The value looks like { hat: 1, glasses: 0 } (0 = nothing, otherwise the item id).

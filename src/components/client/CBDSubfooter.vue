@@ -1,6 +1,5 @@
 <script lang="ts" setup>
-import { ref, watch, onMounted, onUnmounted } from "vue";
-import { getAuth, onAuthStateChanged, type Unsubscribe } from 'firebase/auth';
+import { ref, watch } from "vue";
 import {
   DrawerContent,
   DrawerDescription,
@@ -12,104 +11,50 @@ import {
   DrawerTrigger,
 } from 'reka-ui';
 import { Laugh } from 'lucide-vue-next';
-import { useDogs } from "../../composables/useDogs";
-import { emptyDeco } from '../../data/CDBdeco';
+import { useDogSheet } from "../../composables/DogSheet";
 import NavBar from '../../components/NavBar.vue';
 import Dressup from './CBDDressup.vue';
 
-// `updateDog` is new: it writes changes to the dog's Firestore document
-const { dog, loading, error, fetchDogByEmail, updateDog } = useDogs();
-const searched = ref(false);
-const userEmail = ref<string | null>(null);
-let unsubscribe: Unsubscribe;
-
-// #region click
-const emit = defineEmits<{ touch: [] }>();
-// #endregion
-
-// #region api check
-onMounted(() => {
-  const auth = getAuth();
-
-  // 1. 監聽登入狀態
-  unsubscribe = onAuthStateChanged(auth, async (user) => {
-    if (user && user.email) {
-      userEmail.value = user.email;
-
-      // 2. 取得 email 後「自動」觸發查詢
-      await fetchDogByEmail(user.email);
-      searched.value = true;
-    } else {
-      userEmail.value = null;
-      dog.value = null; // 確保登出時清空資料
-    }
-  });
-});
-
-onUnmounted(() => {
-  if (unsubscribe) {
-    unsubscribe();
-  }
-});
-// #endregion
+// Everything about the dog comes from DogSheet (one shared copy for the whole app):
+//   dog        = the saved dog (read only)
+//   draft      = the outfit being edited, not saved yet
+//   isDirty    = true when the draft is different from the saved outfit
+//   save()     = upload the draft to Firestore, returns true when it worked
+//   cancel()   = throw the draft away
+// There is nothing to fetch or update here, DogSheet does all of it.
+const {
+  dog, draft, isDirty, loading, error, signedIn,
+  isSaving, saveError, saveNotice, save, cancel,
+} = useDogSheet();
 
 // #region save dressup
 // We control the drawer ourselves (v-model:open) so it only closes AFTER a successful save.
 const drawerOpen = ref(false);
 
-// The "draft": what the dog is wearing in the changing room right now.
-// Dressup edits it through v-model; the Save button sends it to Firestore.
-const deco = ref<Record<string, number>>(emptyDeco());
-const isSaving = ref(false);
-const saveError = ref<string | null>(null);
-
-// Every time the drawer opens, load the saved look into the draft.
-// So closing the drawer without saving throws the changes away.
+// Closing the drawer WITHOUT saving (X, swipe down, tap outside) throws the edits away.
+// After a successful save isDirty is already false, so nothing is cancelled.
 watch(drawerOpen, (open) => {
-  if (open) {
-    deco.value = { ...emptyDeco(), ...(dog.value?.bddeco ?? {}) };
-    saveError.value = null;
-  }
+  if (!open && isDirty.value) cancel();
 });
 
 async function saveChanges() {
-  if (!dog.value?.id) return;
-
-  isSaving.value = true;
-  saveError.value = null;
-  try {
-    // { ...deco.value } makes a plain copy, which is the safest thing to send to Firestore
-    await updateDog(dog.value.id, { bddeco: { ...deco.value } });
-    // Keep our local copy up to date so we don't need to fetch it again
-    dog.value = { ...dog.value, bddeco: { ...deco.value } };
-    drawerOpen.value = false; // close only after a successful save
-  } catch (err: unknown) {
-    const code = (err as { code?: string }).code;
-    console.error('[Save] failed:', code, err);
-    saveError.value =
-      code === 'permission-denied'
-        ? 'Permission denied. Please sign in and verify your email.'
-        : err instanceof Error
-          ? err.message
-          : String(err);
-  } finally {
-    isSaving.value = false;
-  }
+  // save() returns true when saving worked
+  if (await save()) drawerOpen.value = false;
 }
 // #endregion
 </script>
 
 <template>
-  <h3 v-if="!userEmail" class="reg-text-drawer p-5 w-75">
-    <NavBar />
-  </h3>
   <p v-if="error" class="text-red-600">{{ error }}</p>
   <p v-else-if="loading" class="text-gray-500">Loading...</p>
+  <p v-else-if="!signedIn" class="text-gray-500">Please sign in to see your banana dog.</p>
+  <p v-else-if="!dog" class="text-gray-500">Can't find your banana dog 😭</p>
   <!-- if data okay -->
-  <div v-else-if="dog" class="flex flex-col items-center justify-between w-screen gap-3">
+  <div v-else class="flex flex-col items-center justify-between w-screen gap-3">
     <h2 class="text-center reg-text-box p-2 flex items-center">
       <Laugh :size="20" />{{ dog.bdpick }}
     </h2>
+
     <DrawerRoot v-model:open="drawerOpen">
       <DrawerTrigger class="w-50 pt-2 reg-text-drawer">
         <h1>Open Drawer</h1>
@@ -133,10 +78,11 @@ async function saveChanges() {
             <DrawerDescription class="sr-only">Change what your dog is wearing.</DrawerDescription>
 
             <div class="mt-1 flex flex-col items-center gap-1">
-              <!-- No DrawerClose here: it would close the drawer even if saving failed -->
+              <!-- No DrawerClose here: it would close the drawer even if saving failed.
+                   Disabled while saving, or when there is nothing new to save. -->
               <button
                 class="text-sm text-white rounded border p-1 disabled:opacity-60"
-                :disabled="isSaving"
+                :disabled="isSaving || !isDirty"
                 @click="saveChanges"
               >
                 {{ isSaving ? 'Saving...' : 'Save changes' }}
@@ -146,15 +92,18 @@ async function saveChanges() {
 
             <div>
               <!-- v-model hands the draft to the changing room -->
-              <Dressup v-model="deco" />
+              <Dressup v-model="draft" />
             </div>
           </div>
           <NavBar />
         </DrawerContent>
       </DrawerPortal>
     </DrawerRoot>
+
+    <!-- Shown OUTSIDE the drawer, because a successful save closes the drawer.
+         For example: "You are offline. Your changes are kept on this device..." -->
+    <p v-if="saveNotice" class="reg-text-box p-1 text-sm">{{ saveNotice }}</p>
   </div>
-  <p v-else-if="searched" class="text-gray-500">Can't find your banana dog 😭</p>
 </template>
 
 <style lang="css" scoped>

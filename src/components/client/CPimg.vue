@@ -1,50 +1,37 @@
-<script lang="ts" setup>
-import { ref, onMounted, onUnmounted } from "vue";
-import { getAuth, onAuthStateChanged, type Unsubscribe } from 'firebase/auth';
-import { useDogs } from "../../composables/useDogs";
-import Bd from "../../assets/bd-dog.svg";
+<script setup lang="ts">
+import { computed } from 'vue';
+import { useDogSheet } from '../../composables/DogSheet';
+import BDdog from '../../assets/bd-dog.svg?raw';
+import { CATEGORIES } from '../../data/CBDdeco'; // change if you put the file elsewhere
+// This component only SHOWS the dog. All loading and saving lives in DogSheet,
+// so there is nothing to fetch here.
+const { dog, loading, error, signedIn } = useDogSheet();
 
-const { dog, loading, error, fetchDogByEmail } = useDogs();
-const searched = ref(false);
+const wornLayers = computed(() =>
+  CATEGORIES.flatMap((cat) => {
+    const itemId = dog.value?.bddeco?.[cat.key] ?? 0; // 0 = nothing worn in this category
+    const item = cat.items.find((i) => i.id === itemId);
+    return item ? [{ key: cat.key, src: item.worn, alt: item.name, layer: cat.layer }] : [];
+  }),
+);
 
-const userEmail = ref<string | null>(null);
-let unsubscribe: Unsubscribe;
-
-onMounted(() => {
-  const auth = getAuth();
-
-  // 1. 監聽登入狀態
-  unsubscribe = onAuthStateChanged(auth, async (user) => {
-    if (user && user.email) {
-      userEmail.value = user.email;
-
-      // 2. 取得 email 後「自動」觸發查詢
-      await fetchDogByEmail(user.email);
-      searched.value = true;
-    } else {
-      userEmail.value = null;
-      dog.value = null; // 確保登出時清空資料
-    }
-  });
-});
-
-onUnmounted(() => {
-  if (unsubscribe) {
-    unsubscribe();
-  }
-});
 </script>
-
 <template>
-  <!-- main -->
-  <section>
-    <h3 v-if="!userEmail" class="text-gray-500">Login to see your profile</h3>
-    <p v-if="error" class="text-red-600">{{ error }}</p>
-    <p v-else-if="loading" class="text-gray-500">Loading...</p>
-    <div v-else-if="dog" class="flex flex-col items-center">
-      <img :src="dog.bdpic" :alt="dog.bdparent" class="w-full" :class="{ grayscale: !dog.bdalive }" />
-      <img :src="Bd" :alt="dog.bdname" class="w-50 absolute right-0 bottom-15" />
+  <!-- Messages for every situation, shown one at a time -->
+  <p v-if="error" class="text-red-600">{{ error }}</p>
+  <p v-else-if="loading" class="text-gray-500">Loading...</p>
+  <p v-else-if="!signedIn" class="text-gray-500">Please sign in to see your banana dog.</p>
+  <p v-else-if="!dog" class="text-gray-500">Can't find your banana dog 😭</p>
+  <div v-else class="flex flex-col items-center static">
+    <img :src="dog.bdpic" :alt="dog.bdparent" class="w-full " :class="{ grayscale: !dog.bdalive }" />
+    <div class="absolute isolate flex flex-col w-50 right-1.5 bottom-50">
+      <div v-html="BDdog" class="thedog w-full z-1 cursor-pointer"></div>
+
+      <!-- One image per worn item, drawn exactly on top of the dog.
+         No "top-5" here: the dog is not moved down, so the items must not be either. -->
+      <img v-for="layer in wornLayers" :key="layer.key" :src="layer.src" :alt="layer.alt"
+        class="worn-layer pointer-events-none absolute inset-0 h-full w-full" :style="{ zIndex: layer.layer }" />
     </div>
-    <p v-else-if="searched" class="text-gray-500">Can't find your profile</p>
-  </section>
+  </div>
+  <!-- The dog's information -->
 </template>
