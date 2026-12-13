@@ -305,7 +305,7 @@ async function register(): Promise<void> {
         bdalive: true,
         bdhealthy: true,
         bdpic: `https://api.dicebear.com/10.x/voxel-art/svg?animationProbability=100&backgroundColor=&seed=${encodeURIComponent(parentName)}`,
-        bdpick: '',
+        bdpick: dogName + ' said hello!',
         bdage: 1,
         visittime: 1,
       });

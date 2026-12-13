@@ -1,3 +1,7 @@
+//#region  news photos
+const mochiPhoto = new URL('../assets/news/mochi.png', import.meta.url).href;
+// #endregion
+
 export interface NewsItem {
   /** 格式：YYYY/MM/DD */
   date: string
@@ -11,20 +15,25 @@ export interface NewsItem {
 export const newsContent: NewsItem[] = [
   {
     date: '2026/12/12',
-    thumbnail: 'Wow new latte!',
+    thumbnail: 'Korean Fruit Mochi has arrived Ottawa!',
     title: "You won't believe how good they are!",
     content: `
-      <p>Here will put contents and maybe links, photos.</p>
-      <a href="https://google.com" target="_blank" rel="noopener noreferrer">Web link</a>
+<div class="flex flex-col items-center justify-center gap-2">
+      <h4>Korean Fruit Mochi Gift Set (4 pcs) | 샤플 과일 찹쌀떡 CAD$20.00</h4>
+      <img class="w-full h-auto p-1" src="${mochiPhoto}" alt="Korean Fruit Mochi Gift Set" />
+      <a href="https://www.sharpflewaffle.com" target="_blank" rel="noopener noreferrer" class="reg-text-box p-1"><h6>Order Now</h6></a>
+</div>
     `,
   },
   {
     date: '2026/12/25',
-    thumbnail: 'Wow more new latte!',
-    title: "You won't believe how good they are!",
+    thumbnail: 'Our catering website is now live! Check it out.',
+    title: "Let your meeting fun and tasty now!",
     content: `
-      <p>Here will put contents and maybe links, photos.</p>
-      <a href="https://google.com" target="_blank" rel="noopener noreferrer">Web link</a>
+    <div class="flex flex-col items-center justify-center gap-2">
+      <h4>Tell your boss about our catering services!</h4>
+      <a href="https://cateringottawa.com/" target="_blank" rel="noopener noreferrer" class="reg-text-box p-1"><h6>Check out the web</h6></a>
+</div>
     `,
   },
 ]

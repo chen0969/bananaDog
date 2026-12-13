@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useDogSheet } from '../../composables/DogSheet';
 import BDdog from '../../assets/bd-dog.svg?raw';
+import Avatar from '../../assets/dogDeco/ui/avatar.svg';
 import { CATEGORIES } from '../../data/CBDdeco'; // change if you put the file elsewhere
 // This component only SHOWS the dog. All loading and saving lives in DogSheet,
 // so there is nothing to fetch here.
@@ -20,8 +21,23 @@ const wornLayers = computed(() =>
   <!-- Messages for every situation, shown one at a time -->
   <p v-if="error" class="text-red-600">{{ error }}</p>
   <p v-else-if="loading" class="text-gray-500">Loading...</p>
-  <p v-else-if="!signedIn" class="text-gray-500">Please sign in to see your banana dog.</p>
-  <p v-else-if="!dog" class="text-gray-500">Can't find your banana dog 😭</p>
+  <div v-else-if="!signedIn" class="reg-text-box-dark flex flex-col items-center justify-center gap-2 p-2">
+    <h1>Please sign in to see your banana dog.</h1>
+    <img :src="Avatar" alt="Avatar" class="w-20 h-20" />
+    <RouterLink to="/Login" class="reg-text-box-dark p-3 flex h-full flex-1 flex-col items-center justify-center gap-1"
+      active-class="text-blue-600">
+      <Banana :size="22" />
+      <h2 class="text-md special">See your dog now!</h2>
+    </RouterLink>
+  </div>
+  <div v-else-if="!dog" class="reg-text-box-dark flex flex-col items-center justify-center gap-2 p-2">
+    <h1>Can't find your banana dog 😭</h1>
+    <RouterLink to="/Login" class="reg-text-box-dark p-3 flex h-full flex-1 flex-col items-center justify-center gap-1"
+      active-class="text-blue-600">
+      <Banana :size="22" />
+      <h2 class="text-md special">Try Again!</h2>
+    </RouterLink>
+  </div>
   <div v-else class="flex flex-col items-center static">
     <img :src="dog.bdpic" :alt="dog.bdparent" class="w-full " :class="{ grayscale: !dog.bdalive }" />
     <div class="absolute isolate flex flex-col w-50 right-1.5 bottom-50">
