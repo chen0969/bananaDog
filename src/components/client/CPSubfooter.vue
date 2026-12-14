@@ -70,30 +70,12 @@ async function saveChanges() {
           <DrawerHandle class="mx-auto" />
           <div class="p-2">
             <DrawerTitle>
-              <h1 class="text-center">Edit profile</h1>
+              <h1 class="text-center">check</h1>
             </DrawerTitle>
 
-            <!-- Short invisible text for screen readers (DrawerDescription is a <p>,
-                 so the changing room lives in a plain <div> below instead) -->
             <DrawerDescription class="sr-only">Change what your dog is wearing.</DrawerDescription>
-
-            <div class="mt-1 flex flex-col items-center gap-1">
-              <!-- No DrawerClose here: it would close the drawer even if saving failed.
-                   Disabled while saving, or when there is nothing new to save. -->
-              <button
-                class="text-sm text-white rounded border p-1 disabled:opacity-60"
-                :disabled="isSaving || !isDirty"
-                @click="saveChanges"
-              >
-                {{ isSaving ? 'Saving...' : 'Save changes' }}
-              </button>
-              <p v-if="saveError" class="text-sm text-red-400">{{ saveError }}</p>
-            </div>
-
-            <div>
-              <!-- v-model hands the draft to the changing room -->
-              <Dressup v-model="draft" />
-            </div>
+            <!-- Avatar change room -->
+             <h1>change room for your avatar</h1>
           </div>
           <NavBar />
         </DrawerContent>

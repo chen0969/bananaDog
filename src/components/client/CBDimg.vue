@@ -6,18 +6,11 @@ import Dish from '../../assets/dogDeco/dish.svg';
 import Avatar from '../../assets/dogDeco/ui/avatar.svg';
 import { CATEGORIES } from '../../data/CBDdeco'; // change if you put the file elsewhere
 
-// The dog comes from DogSheet (loaded once, shared by every component).
-// This component only SHOWS the dog, so there is no v-model and no draft here.
 const { dog, loading, error, signedIn } = useDogSheet();
 
 // touch dog function
 const emit = defineEmits<{ touch: [] }>();
 
-// The pictures to draw on top of the dog.
-// IMPORTANT: this must read the dog's saved outfit (dog.bddeco).
-// (Before, it read `equipped`, the v-model from the dress-up editor, which this
-// component no longer has, so it never matched the saved data.)
-// Vue recalculates this automatically whenever the saved outfit changes.
 const wornLayers = computed(() =>
   CATEGORIES.flatMap((cat) => {
     const itemId = dog.value?.bddeco?.[cat.key] ?? 0; // 0 = nothing worn in this category
@@ -31,7 +24,7 @@ const wornLayers = computed(() =>
   <!-- Messages for every situation, shown one at a time -->
   <p v-if="error" class="text-red-600">{{ error }}</p>
   <p v-else-if="loading" class="text-gray-500">Loading...</p>
-  <div v-else-if="!signedIn" class="reg-text-box-dark flex flex-col items-center justify-center gap-2 p-2">
+  <div v-else-if="!signedIn" class="reg-text-box-dark flex flex-col items-center justify-center gap-2 p-2 w-screen">
     <h1>Please sign in to see your banana dog.</h1>
     <img :src="Avatar" alt="Avatar" class="w-20 h-20" />
     <RouterLink to="/Login" class="reg-text-box-dark p-3 flex h-full flex-1 flex-col items-center justify-center gap-1"
@@ -40,7 +33,7 @@ const wornLayers = computed(() =>
       <h2 class="text-md special">See your dog now!</h2>
     </RouterLink>
   </div>
-  <div v-else-if="!dog" class="reg-text-box-dark flex flex-col items-center justify-center gap-2 p-2">
+  <div v-else-if="!dog" class="reg-text-box-dark flex flex-col items-center justify-center gap-2 p-2 w-screen">
     <h1>Can't find your banana dog 😭</h1>
     <RouterLink to="/Login" class="reg-text-box-dark p-3 flex h-full flex-1 flex-col items-center justify-center gap-1"
       active-class="text-blue-600">
@@ -49,16 +42,9 @@ const wornLayers = computed(() =>
     </RouterLink>
   </div>
 
-  <!-- The dog with its worn items.
-       The size (w-screen max-w-100) is on THIS wrapper, not on the dog, so the worn
-       items (inset-0 + full size) always match the dog's size exactly.
-       "isolate" keeps the layer numbers (z-index) inside this box. -->
-  <div v-else class="relative isolate flex flex-col w-screen max-w-100">
+  <div v-else class="relative isolate flex flex-col w-screen max-w-80">
     <div v-html="BDdog" class="thedog w-full z-1 cursor-pointer" @click="emit('touch')"></div>
     <img :src="Dish" alt="Dish" class="absolute w-full" />
-
-    <!-- One image per worn item, drawn exactly on top of the dog.
-         No "top-5" here: the dog is not moved down, so the items must not be either. -->
     <img v-for="layer in wornLayers" :key="layer.key" :src="layer.src" :alt="layer.alt"
       class="worn-layer pointer-events-none absolute inset-0 h-full w-full" :style="{ zIndex: layer.layer }" />
   </div>
