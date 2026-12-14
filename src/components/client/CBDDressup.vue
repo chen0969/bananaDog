@@ -44,7 +44,7 @@ const wornLayers = computed(() =>
     <!-- Preview: the dog with the worn items stacked on top.
          "relative" lets the items sit exactly on the dog; "isolate" keeps their
          z-index values from fighting with other things on the page. -->
-    <div class="relative isolate w-50">
+    <div class="relative isolate w-30">
       <img :src="baseDog" alt="your dog" class="block w-full bg-amber-50 rounded-[100px] relative top-5" />
 
       <!-- One image per worn item. inset-0 + full size = same position as the dog. -->
@@ -60,7 +60,7 @@ const wornLayers = computed(() =>
 
     <button
       type="button"
-      class="reg-text-box p-1 z-1"
+      class="text-white bg-orange-800 rounded p-1 z-1"
       @click="takeEverythingOff"
     >
       <h4>Reset</h4>

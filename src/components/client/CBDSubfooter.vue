@@ -66,7 +66,7 @@ async function saveChanges() {
            its edge slides the bleed into view instead of exposing the overlay,
            so the drawer stretches rather than detaching while it rubber-bands. -->
         <DrawerContent
-          class="DrawerContent reg-text-drawer fixed inset-x-0 bottom-0 z-100 mx-auto flex flex-col outline-none [--bleed:48px] -mb-(--bleed) pb-[calc(env(safe-area-inset-bottom,0px)+var(--bleed))]">
+          class="DrawerContent reg-text-drawer fixed inset-x-0 bottom-0 z-100 flex flex-col outline-none [--bleed:48px] -mb-(--bleed) pb-[calc(env(safe-area-inset-bottom,0px)+var(--bleed))]">
           <DrawerHandle class="mx-auto" />
           <div class="p-2">
             <DrawerTitle>
@@ -81,7 +81,7 @@ async function saveChanges() {
               <!-- No DrawerClose here: it would close the drawer even if saving failed.
                    Disabled while saving, or when there is nothing new to save. -->
               <button
-                class="text-sm text-white rounded border p-1 disabled:opacity-60"
+                class="font-bold reg-text-box p-1 disabled:opacity-60"
                 :disabled="isSaving || !isDirty"
                 @click="saveChanges"
               >

@@ -82,7 +82,7 @@ function onUp(e: PointerEvent, key: string) {
 </script>
 
 <template>
-  <ul class="flex flex-col gap-2 w-[90vw]" >
+  <ul class="flex flex-col-reverse gap-2 w-[90vw]" >
     <li
       v-for="item in newsContent"
       :key="getKey(item)"

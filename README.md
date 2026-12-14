@@ -1,22 +1,15 @@
-<font color="yellow">
+# Banana dog!!!!! Client branch
+## Time to make more contents!!!
+- banana dog interaction: fight, eat, sleep, etc.
+- More clothes for dog
+- chenge function for parents
 
-# Client branch
-- Api has set, this branch is for client inner test use.
-- using ghpage to do mobile debug now.
-
-</font>
-
-
-# Banana dog!!!!!
-### Time to make more contents!!!
-- make one more api, to store news
 
 ## Following tasks:
 
 2. banana dog events: get coffee, get food, get discount
 3. banana dog level: 3 visit= lv2, 15 visit= lv3, etc.
 4. banana dog health: healthy, sick, dead
-5. banana dog interaction: fight, eat, sleep, etc.
 
 ---
 
@@ -26,6 +19,13 @@ You know, to deploy test file:
 - npm run deploy
 
 ---
+
+<font color="yellow">
+
+- Api has set, this branch is for client inner test use.
+- using ghpage to do mobile debug now.
+
+</font>
 
 # Dev note
 

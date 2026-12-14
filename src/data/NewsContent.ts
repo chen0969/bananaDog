@@ -26,13 +26,24 @@ export const newsContent: NewsItem[] = [
     `,
   },
   {
-    date: '2026/12/25',
+    date: '2026/12/10',
     thumbnail: 'Our catering website is now live! Check it out.',
     title: "Let your meeting fun and tasty now!",
     content: `
     <div class="flex flex-col items-center justify-center gap-2">
       <h4>Tell your boss about our catering services!</h4>
       <a href="https://cateringottawa.com/" target="_blank" rel="noopener noreferrer" class="reg-text-box p-1"><h6>Check out the web</h6></a>
+</div>
+    `,
+  },
+    {
+    date: '2026/12/14',
+    thumbnail: 'New Game is now available! Check it out.',
+    title: "Mochi Match",
+    content: `
+    <div class="flex flex-col items-center justify-center gap-2">
+      <h4>Play the game!</h4>
+      <a href="https://beamish-travesseiro-025f19.netlify.app/?fbclid=PAZXh0bgNhZW0CMTEAcGRvZgJzcnRjBmFwcF9pZA85MzY2MTk3NDMzOTI0NTkAAafyoqGgjSS4DitgnlEQHEwWkyFpIJkIcRcJ0afK8-8s4WlO8knVDKuLgLU6pw_aem_SZ-Pq_PXsd-xzw3Hunx3eA" target="_blank" rel="noopener noreferrer" class="reg-text-box p-1"><h6>Check out the web</h6></a>
 </div>
     `,
   },
