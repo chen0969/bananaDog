@@ -1,27 +1,45 @@
-<font color="red">
+# Banana dog!!!!! Client branch
+## Time to make more contents!!!
+- banana dog interaction: fight, eat, sleep, etc.
+- More clothes for dog
+- chenge function for parents
 
-# API is not locked yet!! dont show to public yet!!!
-
-need to add api lock soon!
-</font>
-
-# Banana dog!!!!!
-
----
 
 ## Following tasks:
 
-1. banana dog customer page
-2. banana dog authority level: admin, client
-3. banana dog styles: hats, colors, etc
-4. banana dog events: get coffee, get food, get discount
-5. banana dog level: 3 visit= lv2, 15 visit= lv3, etc.
-6. banana dog health: healthy, sick, dead
-7. banana dog interaction: play, fight, eat, sleep, etc.
+2. banana dog events: get coffee, get food, get discount
+3. banana dog level: 3 visit= lv2, 15 visit= lv3, etc.
+4. banana dog health: healthy, sick, dead
 
 ---
 
 You know, to deploy test file:
 
-npm run build
-npm run deploy
+- npm run build
+- npm run deploy
+
+---
+
+<font color="yellow">
+
+- Api has set, this branch is for client inner test use.
+- using ghpage to do mobile debug now.
+
+</font>
+
+# Dev note
+
+the new structure has set, now dogsheet.ts will do all the api and dog data control.
+
+
+<font color="lightgreen">
+
+### what i know about login function
+- Authentication is to check if the email is valid
+- Rules control the access to firestore, if the email is in the rule, the access will be granted.
+- bdemail matches the dog data with email
+- define a max h and w for gaming canva might be better, the rwd is tiring
+</font>
+
+---
+

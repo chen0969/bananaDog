@@ -1,17 +1,16 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import CHome from '../views/client/Home.vue';
-import CRoom from '../views/client/Room.vue';
-import CNews from '../views/client/News.vue';
-import CSetting from '../views/client/Setting.vue';
+import CHome from '../views/client/VHome.vue';
+import CRoom from '../views/client/VRoom.vue';
+import CNews from '../views/client/VNews.vue';
+import CSetting from '../views/client/VSetting.vue';
 import Login from '../views/Login.vue';
-import Admin from '../views/admin/BDAdmin.vue';
+import SignUp from '../views/SignUp.vue';
 
 const router = createRouter({
-  history: createWebHistory(),
-
+  history: createWebHistory(import.meta.env.BASE_URL), // "/bananaDog/"
   routes: [
     {
-      path: '/Chome',
+      path: '/',
       name: 'home',
       component: CHome,
     },
@@ -36,9 +35,9 @@ const router = createRouter({
       component: CSetting,
     },
     {
-      path: '/Admin',
-      name: 'admin',
-      component: Admin,
+      path: '/Signup',
+      name: 'signup',
+      component: SignUp,
     }
   ],
 })
