@@ -1,4 +1,4 @@
-# Banana dog!!!!! Client branch
+# Banana dog!!!!! Client branch: C-2.1.0
 ## Time to make more contents!!!
 - banana dog interaction: fight, eat, sleep, etc.
 - More clothes for dog
